@@ -1,0 +1,31 @@
+name: Build plugin
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCOPY_AFTER_BUILD=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Save the finished plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: TechnoBleeps-${{ matrix.os }}
+          if-no-files-found: warn
+          path: |
+            build/TechnoBleeps_artefacts/Release/VST3
+            build/TechnoBleeps_artefacts/Release/AU
+            build/TechnoBleeps_artefacts/Release/Standalone
